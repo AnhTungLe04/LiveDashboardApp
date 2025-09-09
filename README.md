@@ -33,7 +33,7 @@ System, Installation & Anwendungen:
 
     -  *uvicorn app.main:app --reload*, um das App zu starten.
 
-    - **http://localhost:8000** browsen. **http://localhost:8000/docs** für die dokumentierte Version (Swagger UI). Die HTTP Request Methods (mit endpoints) ausprobieren.
+    - **http://127.0.0.1:8000** browsen. **http://127.0.0.1:8000/docs** für die dokumentierte Version (Swagger UI). Die HTTP Request Methods (mit endpoints) ausprobieren.
 
     - SQL-Datenbank: SQLite. Die Datei von *https://www.sqlite.org/download.html* herunterfahren, extrahieren und in PATH von Umgebungsvariablen hinzufügen (Windows)
 
