@@ -17,3 +17,10 @@ Backend:
     - pyodbe um Verbindung zur SQL-Datenbank zu erstellen und Daten abzurufen
     -SQL-Datenbank: API erstellen, der Daten aus SQL abruft und in ein Format (z.B. JSO) an Frontend  sendet
     - ...
+
+System, Installation & Anwendungen:
+    - Empfehlenswert: *python -m venv .venv* im Termimal, um eine virtuelle Umgebung zu erstellen. *.venv\Scripts\activate* (Windows) oder *source .venv/bin/activate* (MacOS) zu aktivieren. Dann notwendige Packungen und Biblotheken installieren (z.B. fastapi, uvicorn, sqlalchemy...)
+    -  *uvicorn main:app --reload* in **/app**, um das App zu starten.
+    - **http://127.0.0.1:8000** browsen. **http://127.0.0.1:8000/docs** für die dokumentierte Version. Die HTTP Request Methods (mit endpoints) ausprobieren.
+    - SQL-Datenbank: SQLite. Die Datei von *https://www.sqlite.org/download.html* herunterfahren, extrahieren und in PATH von Umgebungsvariablen hinzufügen (Windows)
+    - 
