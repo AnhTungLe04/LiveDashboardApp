@@ -7,6 +7,7 @@ from sqlalchemy import Column, Integer, String, Float
 import datetime
 from typing import List
 import asyncio
+import json
 
 
 
@@ -91,3 +92,11 @@ def create_data(data: SensorDataModel):
     finally:
         db.close()
 
+# ---------------------
+# WebSocket for live dashboard
+# ---------------------
+@app.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket):
+    await websocket.accept()
+    try:
+        
