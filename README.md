@@ -37,7 +37,21 @@ System, Installation & Anwendungen:
 
     - SQL-Datenbank: SQLite. Die Datei von *https://www.sqlite.org/download.html* herunterfahren, extrahieren und in PATH von Umgebungsvariablen hinzufügen (Windows)
 
-    - 
+
+Anleitung Websocket:
+1.  *uvicorn app.main:app --reload*, um das App zu starten
+2. Ctrl+shift+J um Browser Terminal zu öffnen und da eingeben:
+
+let socket = new WebSocket("ws://127.0.0.1:8000/ws");
+socket.onopen = () => console.log("WebSocket verbunden!");
+socket.onmessage = (event) => console.log("Neue Sensordaten:", JSON.parse(event.data));
+socket.onerror = (err) => console.log("WebSocket Fehler:", err);
+
+dann muss Websocket verbunden! kommen
+
+3. in einem neuen Terminal python dummydata.py laufen lassen 
+4. Dummydaten werden im Browser Terminal automatisch angezeigt
+
 
 
 TO DO:

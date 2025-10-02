@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Live-Sensordaten</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        #sensor-data p { margin: 2px 0; }
+        hr { border: 1px solid #ccc; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>Live-Sensordaten</h1>
+    <div id="sensor-data"></div>
+
+    <script>
+        let socket = new WebSocket("ws://127.0.0.1:8000/ws");
+
+        socket.onopen = () => console.log("WebSocket verbunden!");
+
+        socket.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            console.log("Neue Sensordaten:", data);
+
+            const div = document.getElementById("sensor-data");
+            div.innerHTML = `
+                <p><strong>ID:</strong> ${data.id}</p>
+                <p><strong>Timestamp:</strong> ${data.timestamp}</p>
+                <p><strong>Temperatur:</strong> ${data.temperatur} °C</p>
+                <p><strong>Druck:</strong> ${data.druck} hPa</p>
+                <hr>
+            ` + div.innerHTML;
+        };
+
+        socket.onerror = (err) => console.log("WebSocket Fehler:", err);
+    </script>
+</body>
+</html>

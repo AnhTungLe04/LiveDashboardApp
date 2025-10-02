@@ -1,0 +1,3 @@
+#packages die installiert werden müssen
+
+pip install fastapi uvicorn websockets sqlalchemy
