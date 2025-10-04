@@ -1,38 +1,56 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <title>Live-Sensordaten</title>
-    <style>
-        body { font-family: Arial, sans-serif; padding: 20px; }
-        #sensor-data p { margin: 2px 0; }
-        hr { border: 1px solid #ccc; margin: 10px 0; }
-    </style>
+  <meta charset="UTF-8">
+  <title>Live Sensordaten</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      padding: 20px;
+    }
+    h1 {
+      color: #333;
+    }
+    #data-container {
+      margin-top: 20px;
+      padding: 15px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      font-size: 18px;
+    }
+  </style>
 </head>
 <body>
-    <h1>Live-Sensordaten</h1>
-    <div id="sensor-data"></div>
+  <h1>Live Sensordaten</h1>
+  <div id="data-container">
+    <p><strong>Zeit:</strong> <span id="time">---</span></p>
+    <p><strong>Temperatur:</strong> <span id="temp">---</span> °C</p>
+    <p><strong>Druck:</strong> <span id="druck">---</span> hPa</p>
+  </div>
 
-    <script>
-        let socket = new WebSocket("ws://127.0.0.1:8000/ws");
+  <script>
+    // Mit FastAPI-WebSocket verbinden
+    const ws = new WebSocket("ws://localhost:8000/ws");
 
-        socket.onopen = () => console.log("WebSocket verbunden!");
+    ws.onopen = () => {
+      console.log("Verbunden mit WebSocket");
+    };
 
-        socket.onmessage = (event) => {
-            const data = JSON.parse(event.data);
-            console.log("Neue Sensordaten:", data);
+    ws.onmessage = (event) => {
+      console.log("Neue Daten:", event.data); // Debug-Ausgabe
+      const data = JSON.parse(event.data);
 
-            const div = document.getElementById("sensor-data");
-            div.innerHTML = `
-                <p><strong>ID:</strong> ${data.id}</p>
-                <p><strong>Timestamp:</strong> ${data.timestamp}</p>
-                <p><strong>Temperatur:</strong> ${data.temperatur} °C</p>
-                <p><strong>Druck:</strong> ${data.druck} hPa</p>
-                <hr>
-            ` + div.innerHTML;
-        };
+      // Daten ins HTML schreiben
+      document.getElementById("time").textContent = data.timestamp;
+      document.getElementById("temp").textContent = data.temperatur.toFixed(2);
+      document.getElementById("druck").textContent = data.druck.toFixed(2);
+    };
 
-        socket.onerror = (err) => console.log("WebSocket Fehler:", err);
-    </script>
+    ws.onclose = () => {
+      console.log(" Verbindung geschlossen");
+    };
+  </script>
 </body>
 </html>

@@ -54,13 +54,10 @@ class SensorDataModel(BaseModel):
     class Config:
         from_attributes = True
 
-from fastapi.staticfiles import StaticFiles
+
 
 app = FastAPI()
 
-############ probiert Fürs Frontend #############
-# # Statische Dateien aus "frontend"-Ordner bereitstellen
-# app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")
 
 # Dependency to get DB session
 def get_db():
@@ -171,3 +168,8 @@ async def broadcast_new_data(data_dict: dict):
     for ws in disconnected:
         if ws in clients:
             clients.remove(ws)
+
+############ probiert Fürs Frontend #############
+# # Statische Dateien aus "frontend"-Ordner bereitstellen
+from fastapi.staticfiles import StaticFiles
+app.mount("/frontend", StaticFiles(directory="frontend", html=True), name="frontend")
