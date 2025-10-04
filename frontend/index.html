@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!-- <!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8">
@@ -52,5 +52,147 @@
       console.log(" Verbindung geschlossen");
     };
   </script>
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Live-Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #d3d3d3;
+            text-align: center;
+        }
+        .dashboard {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 30px;
+            margin-top: 50px;
+        }
+        .panel {
+            background: #eee;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+        }
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .led {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: grey;
+        }
+        .led.active {
+            background: green;
+            box-shadow: 0 0 10px lime;
+        }
+        #chart-container {
+            width: 600px;
+            height: 400px;
+        }
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+        }
+        .display-box {
+            background: black;
+            color: #0f0;
+            font-size: 24px;
+            font-family: "Courier New", monospace;
+            padding: 5px 15px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Live-Dashboard</h1>
+    <div class="dashboard">
+        <div class="panel">
+            <h3>Beschreibung Versuch</h3>
+            <p><b>Zeit:</b> <span class="display-box" id="time">0.00s</span></p>
+            <p><b>Temperatur:</b> <span class="display-box" id="temp">0.00°C</span></p>
+
+            <div class="status">
+                <b>Status:</b>
+                <div class="led" id="led"></div>
+            </div>
+
+            <button id="toggle">Pause/Play</button>
+        </div>
+
+        <div class="panel">
+            <h3>Live-Graph</h3>
+            <div id="chart-container">
+                <canvas id="chart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let paused = false;
+        let socket = new WebSocket("ws://127.0.0.1:8000/ws");
+
+        const ctx = document.getElementById("chart").getContext("2d");
+        const chart = new Chart(ctx, {
+            type: "line",
+            data: {
+                labels: [],
+                datasets: [{
+                    label: "Temperatur (°C)",
+                    data: [],
+                    borderColor: "lime",
+                    tension: 0.1
+                }]
+            },
+            options: {
+                scales: {
+                    x: { title: { display: true, text: "Zeit (s)" } },
+                    y: { title: { display: true, text: "Temperatur (°C)" } }
+                }
+            }
+        });
+
+        socket.onopen = () => {
+            console.log("✅ WebSocket verbunden");
+            document.getElementById("led").classList.add("active");
+        };
+
+        socket.onmessage = (event) => {
+            if (paused) return;
+            const data = JSON.parse(event.data);
+            const temp = data.temperatur;
+            const time = new Date(data.timestamp).toLocaleTimeString();
+
+            document.getElementById("temp").innerText = temp.toFixed(2) + "°C";
+            document.getElementById("time").innerText = time;
+
+            chart.data.labels.push(time);
+            chart.data.datasets[0].data.push(temp);
+            if (chart.data.labels.length > 50) { // max 50 Punkte anzeigen
+                chart.data.labels.shift();
+                chart.data.datasets[0].data.shift();
+            }
+            chart.update();
+        };
+
+        socket.onclose = () => {
+            console.log("❌ Verbindung geschlossen");
+            document.getElementById("led").classList.remove("active");
+        };
+
+        document.getElementById("toggle").addEventListener("click", () => {
+            paused = !paused;
+        });
+    </script>
 </body>
 </html>
