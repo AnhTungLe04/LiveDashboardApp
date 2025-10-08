@@ -1,60 +1,3 @@
-<!-- <!DOCTYPE html>
-<html lang="de">
-<head>
-  <meta charset="UTF-8">
-  <title>Live Sensordaten</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f5f5f5;
-      padding: 20px;
-    }
-    h1 {
-      color: #333;
-    }
-    #data-container {
-      margin-top: 20px;
-      padding: 15px;
-      background: #fff;
-      border-radius: 10px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-      font-size: 18px;
-    }
-  </style>
-</head>
-<body>
-  <h1>Live Sensordaten</h1>
-  <div id="data-container">
-    <p><strong>Zeit:</strong> <span id="time">---</span></p>
-    <p><strong>Temperatur:</strong> <span id="temp">---</span> °C</p>
-    <p><strong>Druck:</strong> <span id="druck">---</span> hPa</p>
-  </div>
-
-  <script>
-    // Mit FastAPI-WebSocket verbinden
-    const ws = new WebSocket("ws://localhost:8000/ws");
-
-    ws.onopen = () => {
-      console.log("Verbunden mit WebSocket");
-    };
-
-    ws.onmessage = (event) => {
-      console.log("Neue Daten:", event.data); // Debug-Ausgabe
-      const data = JSON.parse(event.data);
-
-      // Daten ins HTML schreiben
-      document.getElementById("time").textContent = data.timestamp;
-      document.getElementById("temp").textContent = data.temperatur.toFixed(2);
-      document.getElementById("druck").textContent = data.druck.toFixed(2);
-    };
-
-    ws.onclose = () => {
-      console.log(" Verbindung geschlossen");
-    };
-  </script>
-</body>
-</html> -->
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -64,8 +7,9 @@
     <style>
         body {
             font-family: Arial, sans-serif;
-            background-color: #d3d3d3;
+            background-color: #00549f;
             text-align: center;
+            padding-bottom: 75px;
         }
         .dashboard {
             display: flex;
@@ -80,6 +24,9 @@
             border-radius: 10px;
             box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
         }
+		.panel:first-child {
+			align-self: center;
+		}
         .status {
             display: flex;
             align-items: center;
@@ -90,28 +37,66 @@
             width: 20px;
             height: 20px;
             border-radius: 50%;
-            background: grey;
-        }
-        .led.active {
             background: green;
             box-shadow: 0 0 10px lime;
         }
-        #chart-container {
+        .led.inactive {
+            background: red;
+            box-shadow: 0 0 10px red;
+        }
+        .chart-container {
             width: 600px;
             height: 400px;
         }
         button {
             margin-top: 20px;
             padding: 10px 20px;
+			min-width: 80px;
         }
         .display-box {
-            background: black;
-            color: #0f0;
+            background: #eee;
+            color: #00549f;
             font-size: 24px;
             font-family: "Courier New", monospace;
             padding: 5px 15px;
             border-radius: 5px;
+			text-align: left;
         }
+		.logo {
+			position: absolute;
+			top: 10px;
+			right: 10px;
+			width: 300px;
+			height: auto;
+		}
+		h1 {
+		  color: white;
+		  font-weight: bold;
+		}
+		.row {
+		  display: flex;
+		  justify-content: space-between; 
+		  align-items: center;
+		  margin: 10px 0;
+		  gap: 20px;
+		}
+		.row .display-box {
+		  min-width: 90px; 
+		}
+        select#chartMode {
+            font-family: "Segoe UI", Arial, sans-serif;
+            font-size: 15px;
+            color: #00549f;
+            background-color: #eee;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 10px;
+            cursor: pointer;
+        }
+        select#chartMode:hover {
+            background-color: #eee;
+        }
+
     </style>
 </head>
 <body>
@@ -119,22 +104,55 @@
     <div class="dashboard">
         <div class="panel">
             <h3>Beschreibung Versuch</h3>
-            <p><b>Zeit:</b> <span class="display-box" id="time">0.00s</span></p>
-            <p><b>Temperatur:</b> <span class="display-box" id="temp">0.00°C</span></p>
+				<div class="row">
+				  <b>Zeit:</b>
+				  <span class="display-box" id="time">0.00 s</span>
+				</div>
+
+				<div class="row" id="row-temp">
+                    <b>Temperatur:</b>
+                    <span class="display-box" id="temp">0.00°C</span>
+                </div>
+
+                <div class="row" id="row-druck">
+                    <b>Druck:</b>
+                    <span class="display-box" id="druck">0.00 bar</span>
+                </div>
+
 
             <div class="status">
                 <b>Status:</b>
                 <div class="led" id="led"></div>
             </div>
 
-            <button id="toggle">Pause/Play</button>
+            <button id="toggle">Pause</button>
         </div>
 
         <div class="panel">
             <h3>Live-Graph</h3>
-            <div id="chart-container">
-                <canvas id="chart"></canvas>
-            </div>
+			
+			<div style="margin-bottom: 20px;">
+			  <label for="chartMode"><b>Darstellungsmodus:</b></label>
+			  <select id="chartMode">
+				<option value="beide">Beide Charts</option>
+				<option value="temp">Nur Temperatur</option>
+				<option value="druck">Nur Druck</option>
+				<option value="kombiniert">Kombiniertes Chart</option>
+			  </select>
+			</div>
+			
+            <div class="chart-container" id="chart_temp_container">
+				<canvas id="chart_temp"></canvas>
+			</div>
+
+			<div class="chart-container" id="chart_druck_container">
+				<canvas id="chart_druck"></canvas>
+			</div>
+
+			<div class="chart-container" id="chart_combined_container" style="display:none;">
+				<canvas id="chart_combined"></canvas>
+			</div>
+
         </div>
     </div>
 
@@ -142,16 +160,16 @@
         let paused = false;
         let socket = new WebSocket("ws://127.0.0.1:8000/ws");
 
-        const ctx = document.getElementById("chart").getContext("2d");
-        const chart = new Chart(ctx, {
+        const ctx_temp = document.getElementById("chart_temp").getContext("2d");
+        const chart1 = new Chart(ctx_temp, {
             type: "line",
             data: {
                 labels: [],
                 datasets: [{
                     label: "Temperatur (°C)",
                     data: [],
-                    borderColor: "lime",
-                    tension: 0.1
+                    borderColor: "#00549f",
+                    tension: "0.1"
                 }]
             },
             options: {
@@ -161,7 +179,67 @@
                 }
             }
         });
-
+		
+		const ctx_druck = document.getElementById("chart_druck").getContext("2d");
+        const chart2 = new Chart(ctx_druck, {
+            type: "line",
+            data: {
+                labels: [],
+                datasets: [{
+                    label: "Druck (bar)",
+                    data: [],
+                    borderColor: "#5e2129",
+                    tension: "0.1"
+                }]
+            },
+            options: {
+                scales: {
+                    x: { title: { display: true, text: "Zeit (s)" } },
+                    y: { title: { display: true, text: "Druck (bar)" } }
+                }
+            }
+        });
+		
+        const ctx_combined = document.getElementById("chart_combined").getContext("2d");
+        const chart_combined = new Chart(ctx_combined, {
+            type: "line",
+            data: {
+                labels: [],
+                datasets: [
+                    {
+                        label: "Temperatur (°C)",
+                        yAxisID: "y1",
+                        borderColor: "#00549f",
+                        data: [],
+                        tension: 0.1
+                    },
+                    {
+                        label: "Druck (bar)",
+                        yAxisID: "y2",
+                        borderColor: "#5e2129",
+                        data: [],
+                        tension: 0.1
+                    }
+                ]
+            },
+            options: {
+                scales: {
+                    x: { title: { display: true, text: "Zeit (s)" }},
+                    y1: {
+                        type: "linear",
+                        position: "left",
+                        title: { display: true, text: "Temperatur (°C)" }
+                    },
+                    y2: {
+                        type: "linear",
+                        position: "right",
+                        title: { display: true, text: "Druck (bar)" },
+                        grid: { drawOnChartArea: false }
+                    }
+                }
+            }
+        });
+		
         socket.onopen = () => {
             console.log("✅ WebSocket verbunden");
             document.getElementById("led").classList.add("active");
@@ -171,18 +249,38 @@
             if (paused) return;
             const data = JSON.parse(event.data);
             const temp = data.temperatur;
+			const druck = data.druck
             const time = new Date(data.timestamp).toLocaleTimeString();
 
             document.getElementById("temp").innerText = temp.toFixed(2) + "°C";
+            document.getElementById("druck").innerText = druck.toFixed(2) + " bar";
             document.getElementById("time").innerText = time;
 
-            chart.data.labels.push(time);
-            chart.data.datasets[0].data.push(temp);
-            if (chart.data.labels.length > 50) { // max 50 Punkte anzeigen
-                chart.data.labels.shift();
-                chart.data.datasets[0].data.shift();
+            chart1.data.labels.push(time);
+            chart1.data.datasets[0].data.push(temp);
+            if (chart1.data.labels.length > 50) { // max 50 Punkte anzeigen
+                chart1.data.labels.shift();
+                chart1.data.datasets[0].data.shift();
             }
-            chart.update();
+            chart1.update();
+			
+			chart2.data.labels.push(time);
+            chart2.data.datasets[0].data.push(druck);
+            if (chart2.data.labels.length > 50) { // max 50 Punkte anzeigen
+                chart2.data.labels.shift();
+                chart2.data.datasets[0].data.shift();
+            }
+            chart2.update();
+			
+			chart_combined.data.labels.push(time);
+			chart_combined.data.datasets[0].data.push(temp);
+			chart_combined.data.datasets[1].data.push(druck);
+			if (chart_combined.data.labels.length > 50) {
+				chart_combined.data.labels.shift();
+				chart_combined.data.datasets[0].data.shift();
+				chart_combined.data.datasets[1].data.shift();
+			}
+			chart_combined.update();
         };
 
         socket.onclose = () => {
@@ -190,9 +288,57 @@
             document.getElementById("led").classList.remove("active");
         };
 
-        document.getElementById("toggle").addEventListener("click", () => {
-            paused = !paused;
+        const toggleButton = document.getElementById("toggle");
+		const led = document.getElementById("led");
+		
+
+		toggleButton.addEventListener("click", () => {
+			paused = !paused;
+			toggleButton.innerText = paused ? "Play" : "Pause";
+			if (paused) {
+				led.classList.add("inactive");
+			} else {
+				led.classList.remove("inactive");
+			}
+		});
+		
+		const chartMode = document.getElementById("chartMode");
+
+		chartMode.addEventListener("change", () => {
+            const mode = chartMode.value;
+
+            // --- Alle Chart-Container ausblenden ---
+            document.getElementById("chart_temp_container").style.display = "none";
+            document.getElementById("chart_druck_container").style.display = "none";
+            document.getElementById("chart_combined_container").style.display = "none";
+
+            // --- Alle Anzeigen im linken Panel ausblenden ---
+            document.getElementById("row-temp").style.display = "none";
+            document.getElementById("row-druck").style.display = "none";
+
+            // --- Modusabhängig wieder aktivieren ---
+            if (mode === "temp") {
+                document.getElementById("chart_temp_container").style.display = "block";
+                document.getElementById("row-temp").style.display = "flex";
+            } else if (mode === "druck") {
+                document.getElementById("chart_druck_container").style.display = "block";
+                document.getElementById("row-druck").style.display = "flex";
+            } else if (mode === "beide") {
+                document.getElementById("chart_temp_container").style.display = "block";
+                document.getElementById("chart_druck_container").style.display = "block";
+                document.getElementById("row-temp").style.display = "flex";
+                document.getElementById("row-druck").style.display = "flex";
+            } else if (mode === "kombiniert") {
+                document.getElementById("chart_combined_container").style.display = "block";
+                document.getElementById("row-temp").style.display = "flex";
+                document.getElementById("row-druck").style.display = "flex";
+            }
         });
+
+		
     </script>
+	
+	<img src="IOB_Logo.png" alt="Logo IOB" class="logo">
+
 </body>
 </html>
