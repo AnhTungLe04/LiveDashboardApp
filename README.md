@@ -49,7 +49,10 @@ Dieses Projekt ist ein webbasiertes Live-Dashboard, das Messdaten (z.B. Temperat
    ```
 
 4. **Datenbank:**  
-   SQLite wird automatisch erstellt.
+   SQLite wird automatisch erstellt. Database einsehen und bearbeiten:
+   ```sh
+   sqlite3 database/versuchsstand.db
+   ```
 
 ---
 
