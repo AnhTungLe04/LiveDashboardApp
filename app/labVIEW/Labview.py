@@ -22,8 +22,8 @@ from datetime import datetime
 API_URL = "http://localhost:8000/data/"
 
 # === Datei-Name ===
-# filename = "tests.txt"
-filename = "/mnt/c/Users/magda/OneDrive/Desktop/Uni/4.Semester/SEP/Projekt/tests.txt"
+filename = "tests.txt"
+#filename = "/mnt/c/Users/magda/OneDrive/Desktop/Uni/4.Semester/SEP/Projekt/tests.txt"
 
 print("Script gestartet!")
 print(f"Suche nach Datei: {filename}")

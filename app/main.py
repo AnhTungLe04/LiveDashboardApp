@@ -8,7 +8,6 @@ import datetime
 from typing import List
 import asyncio
 import json
-
 from fastapi import BackgroundTasks
 
 
@@ -17,14 +16,13 @@ from fastapi import BackgroundTasks
 # Database setup
 #---------------
 
-# SQLALCHEMY_DATABASE_URL = "sqlite:///../database/versuchsstand.db"
 SQLALCHEMY_DATABASE_URL = "sqlite:///database/versuchsstand.db"
 # SQLALCHEMY_DATABASE_URL = "mysql+mysqlconnector://root:MaRiAdB123@localhost/teststand"
 engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 # ORM model
-Base = declarative_base()   # Create a base class for declarative class definitions
+Base = declarative_base() 
 class SensorData(Base):
     __tablename__ = "versuchsstand_daten"
 
@@ -34,7 +32,7 @@ class SensorData(Base):
     temperatur = Column(Float)
     druck = Column(Float)
 
-# Create the database tables
+# DB Tabelle erstellen
 Base.metadata.create_all(bind=engine)
 
 
@@ -102,8 +100,7 @@ def get_data(fields: List[str] = Query(None, description='Ausgewählte Daten: Te
     
 # Endpoint to create new sensor data (for testing purposes)
 @app.post('/data/', response_model=SensorDataModel)
-# def create_data(data: SensorDataModel):
-#     db: Session = SessionLocal()
+
 def create_data(data: SensorDataModel, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     try:
         db_data = SensorData(
