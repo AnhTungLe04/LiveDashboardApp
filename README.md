@@ -1,63 +1,126 @@
-Requirements: 
+# Live-Dashboard für Versuchsstanddaten
 
-    - soll aussehen wie bei LabView
+## Projektübersicht
 
-    - Websockets und/oder TCP/IP-Server und -Clients
+Dieses Projekt ist ein webbasiertes Live-Dashboard, das Messdaten (z.B. Temperatur, Druck) aus einer SQLite-Datenbank in Echtzeit visualisiert. Die Daten werden per WebSocket an das Frontend übertragen. Die Anwendung besteht aus einem Python-Backend (FastAPI) und einem HTML/JavaScript-Frontend.
 
-    - Webadresse als Wunschvorgabe
+---
 
-    - mit gut dokumentierter Sprache
+## Features
 
+- **Live-Datenanzeige:** Sensorwerte werden in Echtzeit im Browser angezeigt.
+- **WebSocket-Unterstützung:** Für schnelle, bidirektionale Kommunikation zwischen Backend und Frontend.
+- **Datenbankanbindung:** Speicherung und Abruf von Messdaten über SQLite.
+- **Frontend:** Übersichtliches Dashboard mit Diagrammen (Chart.js).
+- **Backend:** REST-API und WebSocket-Server mit FastAPI.
 
-Ideen:
+---
 
-Frontend:
+## Systemvoraussetzungen & Installation
 
-    -mit HTML,Css,Javascript etc. 
+1. **Virtuelle Umgebung erstellen und aktivieren:**
+   ```sh
+   python -m venv .venv
+   # Windows:
+   .venv\Scripts\activate
+   # Mac/Linux:
+   source .venv/bin/activate
+   ```
 
-    - ...
+2. **Abhängigkeiten installieren:**
+   ```sh
+   pip install fastapi uvicorn websockets sqlalchemy
+   ```
 
-Backend:
-    - mit Python
+3. **Projektstruktur:**
+   ```
+   iob-project/
+   ├── app/
+   │   ├── main.py
+   │   ├── labVIEW/
+   │   │   ├── Labview.py
+   │   │   └── tests.txt
+   ├── database/
+   │   └── versuchsstand.db
+   ├── frontend/
+   │   └── index.html
+   ├── README.md
+   └── ...
+   ```
 
-    - pyodbe um Verbindung zur SQL-Datenbank zu erstellen und Daten abzurufen
+4. **Datenbank:**  
+   SQLite wird automatisch erstellt.
 
-    - SQL-Datenbank: API erstellen, der Daten aus SQL abruft und in ein Format (z.B. JSO) an Frontend  sendet
+---
 
-    - ...
+## Anwendung starten
 
+1. **Backend starten:**
+   ```sh
+   uvicorn app.main:app --reload
+   ```
 
-System, Installation & Anwendungen:
+2. **Frontend öffnen:**  
+   Besuche [http://127.0.0.1:8000](http://127.0.0.1:8000).
 
-    - Empfehlenswert: *python -m venv .venv* im Termimal, um eine virtuelle Umgebung zu erstellen. *.venv\Scripts\activate* (Windows) oder *source .venv/bin/activate* (MacOS) zu aktivieren. Dann notwendige Packungen und Biblotheken installieren (z.B. fastapi, uvicorn, sqlalchemy...)
+3. **Swagger UI (API-Dokumentation):**  
+   [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
-    -  *uvicorn app.main:app --reload*, um das App zu starten.
+---
 
-    - **http://127.0.0.1:8000** browsen. **http://127.0.0.1:8000/docs** für die dokumentierte Version (Swagger UI). Die HTTP Request Methods (mit endpoints) ausprobieren.
+## WebSocket Live-Daten
 
-    - SQL-Datenbank: SQLite. Die Datei von *https://www.sqlite.org/download.html* herunterfahren, extrahieren und in PATH von Umgebungsvariablen hinzufügen (Windows)
+### Verbindung herstellen
 
+Öffne die Browser-Konsole (`F12` oder `Ctrl+Shift+J` → Tab "Konsole") und gib ein:
 
-Anleitung Websocket:
-1.  *uvicorn app.main:app --reload*, um das App zu starten
-2. Ctrl+shift+J um Browser Terminal zu öffnen und da eingeben:
-
+```js
 let socket = new WebSocket("ws://127.0.0.1:8000/ws");
 socket.onopen = () => console.log("WebSocket verbunden!");
 socket.onmessage = (event) => console.log("Neue Sensordaten:", JSON.parse(event.data));
 socket.onerror = (err) => console.log("WebSocket Fehler:", err);
+```
 
-dann muss Websocket verbunden! kommen
+Wenn die Verbindung steht, erscheinen neue Sensordaten automatisch in der Konsole.
 
-3. in einem neuen Terminal python dummydata.py laufen lassen 
-4. Dummydaten werden im Browser Terminal automatisch angezeigt
+---
 
+## Daten simulieren
 
+Um Testdaten zu erzeugen, führe in einem neuen Terminal aus:
 
-TO DO:
+```sh
+python app/labVIEW/Labview.py
+```
 
-    - WebSocket endpoint erstellen
+Die Datei `tests.txt` wird überwacht und neue Zeilen werden automatisch an das Backend gesendet.
 
-    - Frontend
+---
 
-    - Verbindung zur SQLite über LabVIEW
+## Endpunkte (API)
+
+- **POST /data/**  
+  Neue Sensordaten senden (JSON).
+
+- **GET /data/?fields=Temperatur&fields=Druck**  
+  Sensordaten abrufen (mit Feld-Auswahl).
+
+- **WebSocket /ws**  
+  Live-Datenstream.
+
+---
+
+## Hinweise
+
+- Die WebSocket-Endpunkte werden nicht in Swagger UI angezeigt (OpenAPI unterstützt keine WebSockets).
+- Die Messdaten werden aus LabVIEW exportiert als `.txt` (z.B. `tests.txt`).
+- Die Datenbank kann mit SQLite-Tools oder direkt per Python/SQL gelöscht oder bearbeitet werden.
+
+---
+
+## Weiterführende Ideen
+
+- Benutzerverwaltung und Authentifizierung
+- Erweiterte Visualisierung (mehr Diagrammtypen)
+- Unterstützung für weitere Datenquellen (z.B. MySQL/MariaDB)
+- Historische Datenanalyse
