@@ -242,7 +242,6 @@
 		
         socket.onopen = () => {
             console.log("✅ WebSocket verbunden");
-            document.getElementById("led").classList.add("active");
         };
 
         socket.onmessage = (event) => {
@@ -285,7 +284,6 @@
 
         socket.onclose = () => {
             console.log("❌ Verbindung geschlossen");
-            document.getElementById("led").classList.remove("active");
         };
 
         const toggleButton = document.getElementById("toggle");
@@ -307,16 +305,13 @@
 		chartMode.addEventListener("change", () => {
             const mode = chartMode.value;
 
-            // --- Alle Chart-Container ausblenden ---
             document.getElementById("chart_temp_container").style.display = "none";
             document.getElementById("chart_druck_container").style.display = "none";
             document.getElementById("chart_combined_container").style.display = "none";
 
-            // --- Alle Anzeigen im linken Panel ausblenden ---
             document.getElementById("row-temp").style.display = "none";
             document.getElementById("row-druck").style.display = "none";
 
-            // --- Modusabhängig wieder aktivieren ---
             if (mode === "temp") {
                 document.getElementById("chart_temp_container").style.display = "block";
                 document.getElementById("row-temp").style.display = "flex";
