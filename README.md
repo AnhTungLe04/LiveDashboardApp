@@ -96,6 +96,8 @@ Um Testdaten zu erzeugen, führe in einem neuen Terminal aus:
 python app/labVIEW/Labview.py
 ```
 
+Öffne die Datei `labview.vi` mit LabVIEW. Füge den Pfad von tests.txt hinzu und dann drücke Start. Die Daten werden dann alle paar Sekunden gesendet und in `tests.txt` gespeichert.
+
 Die Datei `tests.txt` wird überwacht und neue Zeilen werden automatisch an das Backend gesendet.
 
 ---
