@@ -62,6 +62,7 @@ Dieses Projekt ist ein webbasiertes Live-Dashboard, das Messdaten (z.B. Temperat
    ```sh
    uvicorn app.main:app --reload
    ```
+   bzw. #python -m uvicorn app.main:app --host 0.0.0.0 --reload
 
 2. **Frontend öffnen:**  
    Besuche [http://127.0.0.1:8000](http://127.0.0.1:8000).
